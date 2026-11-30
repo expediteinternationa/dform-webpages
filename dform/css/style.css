@@ -108,7 +108,7 @@ h6,
     font-family: "Font Awesome 5 Free";
     font-weight: 900;
     vertical-align: middle;
-    margin-left: 8px;
+    margin-left: 4px;
 }
 
 .navbar .navbar-nav .nav-link {
@@ -142,6 +142,12 @@ h6,
 }
 
 @media (min-width: 992px) {
+    .project-nav-item > a.nav-link,
+    .project-nav-item > .project-dropdown-toggle,
+    .navbar .navbar-nav .dropdown:not(.project-nav-item) > .nav-link.dropdown-toggle {
+        transform: translateY(-6px);
+    }
+
     .navbar .nav-item .dropdown-menu {
         display: block;
         visibility: hidden;
@@ -421,9 +427,9 @@ h6,
     position: relative;
 }
 
-.project-nav-item > a.nav-link {
+.navbar .navbar-nav .project-nav-item > a.nav-link {
     margin-right: 0;
-    padding-right: 0.25rem;
+    padding-right: 0;
 }
 
 .project-nav-item > .dropdown-menu {
@@ -493,6 +499,39 @@ h6,
 
 .project-dropdown-toggle::after {
     margin-left: 0;
+}
+
+.navbar .navbar-nav .dropdown:not(.project-nav-item) > .nav-link.dropdown-toggle {
+    display: flex;
+    align-items: center;
+}
+
+.navbar .navbar-nav .dropdown:not(.project-nav-item) > .nav-link.dropdown-toggle::after {
+    display: inline-flex;
+    flex: 0 0 34px;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    margin-left: 0.25rem;
+    color: var(--dark);
+    background: var(--light);
+    border: 1px solid #EEEEEE;
+    border-radius: 50%;
+    transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.navbar .navbar-nav .dropdown:not(.project-nav-item) > .nav-link.dropdown-toggle:hover::after,
+.navbar .navbar-nav .dropdown:not(.project-nav-item) > .nav-link.dropdown-toggle:focus::after,
+.navbar .navbar-nav .dropdown:not(.project-nav-item).show > .nav-link.dropdown-toggle::after {
+    color: #FFFFFF;
+    background: var(--primary);
+    border-color: var(--primary);
+}
+
+.navbar .navbar-nav .dropdown:not(.project-nav-item) > .nav-link.dropdown-toggle:focus-visible::after {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
 }
 
 .project .carousel,

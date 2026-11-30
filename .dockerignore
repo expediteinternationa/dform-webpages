@@ -1,0 +1,4 @@
+.git
+**/.env
+dform/data/career-openings.json
+dform/data/career-openings.lock

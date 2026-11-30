@@ -98,39 +98,18 @@
     });
 
 
-    // Include additional numbered carousel images until the sequence ends.
+    // Header carousel
     var $headerCarousel = $(".header-carousel");
     if ($headerCarousel.length > 0) {
-        var nextCarouselImage = $headerCarousel.children(".owl-carousel-item").length + 1;
-        var loadNextCarouselImage = function () {
-            var imagePath = "img/carousel-" + nextCarouselImage + ".jpg";
-            var image = new Image();
-
-            image.onload = function () {
-                var $slide = $headerCarousel.children(".owl-carousel-item").first().clone();
-                $slide.attr("data-dot", "<img src='" + imagePath + "'>");
-                $slide.find("img.img-fluid").attr("src", imagePath);
-                $headerCarousel.append($slide);
-                nextCarouselImage++;
-                loadNextCarouselImage();
-            };
-
-            image.onerror = function () {
-                $headerCarousel.owlCarousel({
-                    autoplay: true,
-                    smartSpeed: 1500,
-                    loop: true,
-                    nav: false,
-                    dots: true,
-                    items: 1,
-                    dotsData: true,
-                });
-            };
-
-            image.src = imagePath;
-        };
-
-        loadNextCarouselImage();
+        $headerCarousel.owlCarousel({
+            autoplay: true,
+            smartSpeed: 1500,
+            loop: true,
+            nav: false,
+            dots: true,
+            items: 1,
+            dotsData: true,
+        });
     }
 
     // Date and time picker
