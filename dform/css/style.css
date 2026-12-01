@@ -125,6 +125,32 @@ h6,
     color: var(--primary);
 }
 
+.brand-lockup {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: .75rem;
+    margin-right: 1rem;
+}
+
+.brand-logo {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+}
+
+.brand-tagline {
+    display: block;
+    max-width: 190px;
+    padding-top: .35rem;
+    border-top: 2px solid var(--primary);
+    color: var(--dark);
+    font-family: "Teko", sans-serif;
+    font-size: 1.75rem;
+    font-weight: 500;
+    line-height: .9;
+}
+
 .navbar.sticky-top {
     top: -100px;
     transition: .5s;
@@ -178,9 +204,9 @@ h6,
 .home-hero {
     position: relative;
     width: 100%;
-    height: clamp(520px, 82vh, 900px);
+    height: clamp(420px, 68vh, 720px);
     overflow: hidden;
-    background: #777;
+    background: #fff;
 }
 
 .header-carousel {
@@ -196,16 +222,15 @@ h6,
 }
 
 .header-carousel .owl-carousel-item {
-    position: relative;
     overflow: hidden;
-    background: #777;
+    background: #fff;
 }
 
 .header-carousel .owl-carousel-item > img {
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
 }
 
 .header-carousel-thumbnails {
@@ -215,8 +240,8 @@ h6,
     top: 50%;
     right: clamp(12px, 2.5vw, 36px);
     width: clamp(62px, 6vw, 84px);
-    height: min(72%, 560px);
-    grid-template-rows: repeat(6, minmax(0, 1fr));
+    height: min(68%, 480px);
+    grid-template-rows: repeat(4, minmax(0, 1fr));
     gap: .45rem;
     padding: .45rem;
     background: rgba(25, 25, 25, .28);
@@ -248,40 +273,14 @@ h6,
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     opacity: 1;
     filter: none;
 }
 
-.header-carousel-caption {
-    position: absolute;
-    z-index: 2;
-    top: 50%;
-    left: clamp(1.5rem, 5vw, 5rem);
-    width: min(72%, 1050px);
-    margin: 0;
-    color: #fff;
-    font-family: Impact, "Arial Narrow", sans-serif;
-    font-size: clamp(2.5rem, 6vw, 5.5rem);
-    font-weight: 800;
-    line-height: 1.2;
-    text-shadow: 0 3px 14px rgba(0, 0, 0, .5);
-    transform: translateY(-50%);
-    pointer-events: none;
-}
-
-.home-hero::after {
-    position: absolute;
-    z-index: 1;
-    inset: 0;
-    background: linear-gradient(90deg, rgba(0, 0, 0, .52), rgba(0, 0, 0, .3) 58%, rgba(0, 0, 0, .18));
-    content: "";
-    pointer-events: none;
-}
-
 @media (max-width: 768px) {
     .home-hero {
-        height: clamp(440px, 72vh, 640px);
+        height: clamp(360px, 60vh, 520px);
     }
 
     .header-carousel-thumbnails {
@@ -292,10 +291,18 @@ h6,
         padding: .3rem;
     }
 
-    .header-carousel-caption {
-        left: 1rem;
-        width: calc(100% - 5.5rem);
-        font-size: clamp(2rem, 8vw, 3.25rem);
+    .brand-logo {
+        width: 68px;
+        height: 68px;
+    }
+
+    .brand-lockup {
+        gap: .5rem;
+    }
+
+    .brand-tagline {
+        max-width: 165px;
+        font-size: 1.45rem;
     }
 
     .header-carousel .owl-carousel-item p {
@@ -739,102 +746,6 @@ h6,
         height: 310px;
     }
 }
-
-/*** Clients ***/
-.client-marquee {
-    overflow: hidden;
-    padding: 0.75rem 0 1.25rem;
-}
-
-.client-track {
-    display: flex;
-    width: max-content;
-    animation: client-marquee-scroll 36s linear infinite;
-    will-change: transform;
-}
-
-.client-marquee:hover .client-track,
-.client-marquee:focus-within .client-track {
-    animation-play-state: paused;
-}
-
-.client-group {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    gap: 1.25rem;
-    padding-right: 1.25rem;
-}
-
-.client-logo {
-    display: flex;
-    flex: 0 0 190px;
-    align-items: center;
-    justify-content: center;
-    width: 190px;
-    height: 110px;
-    padding: 1rem;
-    background: #FFFFFF;
-    border: 1px solid #EEE7DE;
-    border-radius: 16px;
-    box-shadow: 0 8px 24px rgba(37, 37, 37, 0.05);
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.client-logo:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 28px rgba(37, 37, 37, 0.1);
-}
-
-.client-logo img {
-    display: block;
-    max-width: 100%;
-    max-height: 74px;
-    object-fit: contain;
-}
-
-@keyframes client-marquee-scroll {
-    to {
-        transform: translateX(-50%);
-    }
-}
-
-@media (max-width: 575.98px) {
-    .client-group {
-        gap: 0.85rem;
-        padding-right: 0.85rem;
-    }
-
-    .client-logo {
-        flex-basis: 155px;
-        width: 155px;
-        height: 92px;
-        padding: 0.75rem;
-    }
-
-    .client-logo img {
-        max-height: 62px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .client-track {
-        width: 100%;
-        animation: none;
-    }
-
-    .client-group[aria-hidden="true"] {
-        display: none;
-    }
-
-    .client-group:not([aria-hidden="true"]) {
-        width: 100%;
-        justify-content: center;
-        flex-wrap: wrap;
-        padding-right: 0;
-    }
-}
-
 
 /*** Team ***/
 .team-items {
