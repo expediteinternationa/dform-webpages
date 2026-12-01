@@ -129,7 +129,6 @@ h6,
     display: flex;
     flex-shrink: 0;
     align-items: center;
-    gap: .75rem;
     margin-right: 1rem;
 }
 
@@ -137,18 +136,6 @@ h6,
     width: 96px;
     height: 96px;
     object-fit: contain;
-}
-
-.brand-tagline {
-    display: block;
-    max-width: 190px;
-    padding-top: .35rem;
-    border-top: 2px solid var(--primary);
-    color: var(--dark);
-    font-family: "Teko", sans-serif;
-    font-size: 1.75rem;
-    font-weight: 500;
-    line-height: .9;
 }
 
 .navbar.sticky-top {
@@ -294,15 +281,6 @@ h6,
     .brand-logo {
         width: 68px;
         height: 68px;
-    }
-
-    .brand-lockup {
-        gap: .5rem;
-    }
-
-    .brand-tagline {
-        max-width: 165px;
-        font-size: 1.45rem;
     }
 
     .header-carousel .owl-carousel-item p {
