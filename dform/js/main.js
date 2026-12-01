@@ -101,14 +101,37 @@
     // Header carousel
     var $headerCarousel = $(".header-carousel");
     if ($headerCarousel.length > 0) {
+        var $headerThumbnails = $(".header-carousel-thumbnails");
+
+        $headerThumbnails.on("click", ".header-carousel-thumbnail", function () {
+            $headerCarousel.trigger("to.owl.carousel", [
+                Number($(this).attr("data-slide-to")),
+                600
+            ]);
+        });
+
+        $headerCarousel.on("initialized.owl.carousel changed.owl.carousel", function (event) {
+            if (!event.relatedTarget || !event.item) {
+                return;
+            }
+
+            var currentIndex = event.relatedTarget.relative(event.item.index);
+            $headerThumbnails.find(".header-carousel-thumbnail")
+                .removeClass("active")
+                .attr("aria-pressed", "false")
+                .eq(currentIndex)
+                .addClass("active")
+                .attr("aria-pressed", "true");
+        });
+
         $headerCarousel.owlCarousel({
             autoplay: true,
+            autoplayTimeout: 4500,
             smartSpeed: 1500,
             loop: true,
             nav: false,
-            dots: true,
-            items: 1,
-            dotsData: true,
+            dots: false,
+            items: 1
         });
     }
 
