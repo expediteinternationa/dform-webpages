@@ -405,6 +405,7 @@ h6,
 }
 
 .project .nav .nav-link {
+    position: relative;
     display: flex;
     align-items: center;
     width: 100% !important;
@@ -422,20 +423,31 @@ h6,
 }
 
 .project .nav .nav-link.active {
-    color: #FFFFFF;
-    background: var(--project-gold);
+    color: var(--dark);
+    background: #FBF7F1;
     border-color: var(--project-gold);
     box-shadow: 0 12px 28px rgba(195, 151, 103, 0.24);
+}
+
+.project .nav .nav-link.active::before {
+    position: absolute;
+    top: 0.65rem;
+    bottom: 0.65rem;
+    left: 0;
+    width: 4px;
+    content: "";
+    background: var(--project-gold);
+    border-radius: 0 4px 4px 0;
 }
 
 .project .nav .nav-link:hover {
     border-color: var(--project-gold);
     box-shadow: 0 12px 26px rgba(37, 37, 37, 0.09);
-    transform: translateY(-2px);
+    transform: translateX(3px);
 }
 
 .project .nav .nav-link.active h3 {
-    color: #FFFFFF !important;
+    color: var(--dark) !important;
 }
 
 .project .nav .nav-link h3 {
@@ -445,24 +457,23 @@ h6,
 }
 
 .project-showcase {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(260px, 3fr);
-    align-items: stretch;
-    gap: 1rem;
+    padding: 0.65rem;
+    background: #FFFFFF;
+    border: 1px solid #EEE7DE;
+    border-radius: 20px;
+    box-shadow: 0 14px 34px rgba(37, 37, 37, 0.08);
 }
 
 .project-gallery,
 .project-gallery .tab-pane {
     min-width: 0;
-    height: 100%;
 }
 
 .project .carousel {
     position: relative;
     overflow: hidden;
     background: #F7F5F2;
-    border-radius: 18px;
-    box-shadow: 0 16px 38px rgba(37, 37, 37, 0.12);
+    border-radius: 14px;
 }
 
 .project-nav-item {
@@ -587,96 +598,13 @@ h6,
 .project .carousel-item img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    object-position: right center;
-    transform: scale(1.7);
-    transform-origin: right center;
-    transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+    object-fit: contain;
+    background: #F7F5F2;
+    transition: transform 0.35s ease;
 }
 
 .project .carousel:hover .carousel-item.active img {
-    transform: scale(1.8);
-}
-
-.project-slide-index {
-    position: absolute;
-    right: 1rem;
-    bottom: 1rem;
-    z-index: 4;
-    padding: 0.5rem 0.75rem;
-    color: var(--dark);
-    font-size: 0.8rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    background: rgba(255, 255, 255, 0.94);
-    border: 1px solid rgba(195, 151, 103, 0.45);
-    border-radius: 999px;
-    box-shadow: 0 4px 14px rgba(37, 37, 37, 0.1);
-}
-
-.project-details {
-    display: flex;
-    flex-direction: column;
-    padding: clamp(1.25rem, 2vw, 2rem);
-    background: #FFFFFF;
-    border: 1px solid #EEE7DE;
-    border-radius: 18px;
-    box-shadow: 0 12px 32px rgba(37, 37, 37, 0.07);
-}
-
-.project-details-kicker {
-    margin-bottom: 0.65rem;
-    color: var(--project-gold);
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-}
-
-.project-details h2 {
-    margin-bottom: 0.75rem;
-    font-size: clamp(1.25rem, 1.7vw, 1.75rem);
-    line-height: 1.25;
-}
-
-.project-details-description {
-    margin-bottom: 1.5rem;
-    color: #707070;
-    font-size: 0.95rem;
-    line-height: 1.6;
-}
-
-.project-metadata {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.65rem;
-    margin: auto 0 1.25rem;
-}
-
-.project-meta-chip {
-    min-width: 0;
-    padding: 0.7rem 0.75rem;
-    background: #FAF7F3;
-    border: 1px solid #F0E7DC;
-    border-radius: 14px;
-}
-
-.project-meta-chip dt {
-    margin-bottom: 0.25rem;
-    color: #8A8177;
-    font-size: 0.65rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-}
-
-.project-meta-chip dd {
-    margin: 0;
-    color: var(--dark);
-    font-size: 0.85rem;
-    font-weight: 600;
-    line-height: 1.35;
-    overflow-wrap: anywhere;
+    transform: scale(1.015);
 }
 
 .project .carousel-control-prev,
@@ -686,6 +614,7 @@ h6,
     width: 3rem;
     height: 3rem;
     background-color: rgba(37, 37, 37, 0.85);
+    border: 1px solid rgba(195, 151, 103, 0.8);
     border-radius: 50%;
     opacity: 0.9;
     transform: translateY(-50%);
@@ -733,18 +662,10 @@ h6,
         margin-bottom: 1rem;
     }
 
-    .project-showcase {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
     .project .carousel,
     .project .carousel-inner,
     .project .carousel-item {
         height: clamp(320px, 58vw, 500px);
-    }
-
-    .project-details {
-        min-height: 0;
     }
 }
 
@@ -757,10 +678,6 @@ h6,
     .project .carousel-inner,
     .project .carousel-item {
         height: 310px;
-    }
-
-    .project-meta-chip {
-        padding: 0.6rem;
     }
 }
 

@@ -69,59 +69,6 @@
         updateIndexNav();
     }
 
-    var formatProjectSlideNumber = function (number) {
-        return number < 10 ? '0' + number : String(number);
-    };
-
-    var updateProjectSlideCount = function ($section, $carousel) {
-        var $slides = $carousel.find('.carousel-item');
-        var currentSlide = $slides.index($slides.filter('.active')) + 1;
-        if (currentSlide < 1 || $slides.length === 0) {
-            return;
-        }
-
-        var slideCount = formatProjectSlideNumber(currentSlide) + ' / ' + formatProjectSlideNumber($slides.length);
-        $carousel.find('[data-project-slide-count]').text(slideCount);
-        $section.find('[data-project-total-count]').text($slides.length);
-    };
-
-    var updateProjectDetails = function ($section, $button) {
-        var $details = $section.find('.project-details');
-        var fields = ['title', 'category', 'typology'];
-        for (var fieldIndex = 0; fieldIndex < fields.length; fieldIndex++) {
-            var field = fields[fieldIndex];
-            $details.find('[data-project-field="' + field + '"]').text($button.attr('data-project-' + field));
-        }
-
-        var $carousel = $section.find($button.attr('data-bs-target')).find('.carousel').first();
-        var categoryName = $button.find('h3').text().replace(/^\s*\d+\.\s*/, '').trim();
-        $carousel.find('.carousel-item img').each(function (slideIndex) {
-            this.alt = categoryName + ' presentation slide ' + formatProjectSlideNumber(slideIndex + 1);
-        });
-        updateProjectSlideCount($section, $carousel);
-    };
-
-    $('.project').each(function () {
-        var $section = $(this);
-        var $categoryButtons = $section.find('.nav [data-bs-toggle="pill"]');
-
-        $section.find('.carousel').each(function () {
-            var $carousel = $(this);
-            $carousel.on('slid.bs.carousel', function () {
-                updateProjectSlideCount($section, $carousel);
-            });
-        });
-
-        $categoryButtons.on('shown.bs.tab', function (event) {
-            updateProjectDetails($section, $(event.target));
-        });
-
-        var $activeButton = $categoryButtons.filter('.active').first();
-        if ($activeButton.length > 0) {
-            updateProjectDetails($section, $activeButton);
-        }
-    });
-
     var projectCategory = new URLSearchParams(window.location.search).get('projectCategory');
     if (/^[1-5]$/.test(projectCategory || '')) {
         var $categoryButton = $('.project .nav [data-bs-target="#tab-pane-' + projectCategory + '"]');
