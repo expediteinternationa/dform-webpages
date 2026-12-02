@@ -217,7 +217,8 @@ h6,
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
+    object-position: center;
 }
 
 .header-carousel-thumbnails {
@@ -228,7 +229,7 @@ h6,
     right: clamp(12px, 2.5vw, 36px);
     width: clamp(62px, 6vw, 84px);
     height: min(68%, 480px);
-    grid-template-rows: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(5, minmax(0, 1fr));
     gap: .45rem;
     padding: .45rem;
     background: rgba(25, 25, 25, .28);
@@ -260,7 +261,7 @@ h6,
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
     opacity: 1;
     filter: none;
 }
