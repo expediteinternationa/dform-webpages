@@ -221,15 +221,6 @@ h6,
     object-position: center;
 }
 
-.header-carousel .owl-carousel-inner {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    background: linear-gradient(90deg, rgba(0, 0, 0, .4), transparent 80%);
-    pointer-events: none;
-}
-
 .header-carousel-thumbnails {
     display: grid;
     position: absolute;
