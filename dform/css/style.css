@@ -133,8 +133,8 @@ h6,
 }
 
 .brand-logo {
-    width: 96px;
-    height: 96px;
+    width: 240px;
+    height: auto;
     object-fit: contain;
 }
 
@@ -280,8 +280,7 @@ h6,
     }
 
     .brand-logo {
-        width: 68px;
-        height: 68px;
+        width: 84px;
     }
 
     .header-carousel .owl-carousel-item p {
