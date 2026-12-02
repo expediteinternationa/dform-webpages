@@ -1,0 +1,11 @@
+
+
+  
+
+Career openings admin
+
+  => Serve the site with PHP enabled; the openings manager does not work on a static-only host.
+  => In the private root .env file, set CAREER_ADMIN_USERNAME and CAREER_ADMIN_PASSWORD to unique credentials.
+  => Use HTTPS when accessing the admin page.
+  => Open /career-admin.php to publish, edit, unpublish, or delete openings. like http://dform.local/career-admin.php
+  => The PHP process must be able to create and write to the data folder. The openings file is stored there and blocked from direct web access.
