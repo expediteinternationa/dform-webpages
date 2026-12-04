@@ -24,6 +24,28 @@
         }, 1);
     };
     spinner();
+
+    $(document).on('click', 'a[href]', function (event) {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+            return;
+        }
+
+        if (this.hasAttribute('download') || (this.target && this.target !== '_self')) {
+            return;
+        }
+
+        var destination = new URL(this.href, window.location.href);
+        if (destination.origin !== window.location.origin) {
+            return;
+        }
+
+        if (destination.pathname === window.location.pathname
+            && destination.search === window.location.search) {
+            return;
+        }
+
+        $('#spinner').addClass('show');
+    });
     
     
     // Initiate the wowjs
@@ -46,7 +68,9 @@
         var sections = [
             { id: 'about', href: 'about.html' },
             { id: 'services', href: 'service.html' },
-            { id: 'projects', href: 'project.html' }
+            { id: 'projects', href: 'project.html' },
+            { id: 'team', href: 'team.html' },
+            { id: 'appointment', href: 'appointment.html' }
         ];
         var activeHref = 'index.html';
 
@@ -57,8 +81,11 @@
             }
         }
 
-        $('.navbar-nav .nav-link').removeClass('active');
-        $('.navbar-nav .nav-link').filter(function () {
+        $('.navbar-nav .nav-link, .navbar-nav .dropdown-item[href="team.html"], .sticky-top a.btn[href]').removeClass('active');
+        $('.navbar-nav .nav-link, .navbar-nav .dropdown-item[href="team.html"], .sticky-top a.btn[href]').filter(function () {
+            if (this.getAttribute('href') === '#') {
+                return false;
+            }
             return this.pathname.split('/').pop().toLowerCase() === activeHref;
         }).addClass('active');
     };
@@ -70,7 +97,7 @@
     }
 
     var projectCategory = new URLSearchParams(window.location.search).get('projectCategory');
-    if (/^[1-5]$/.test(projectCategory || '')) {
+    if (/^(1|3|4|5)$/.test(projectCategory || '')) {
         var $categoryButton = $('.project .nav [data-bs-target="#tab-pane-' + projectCategory + '"]');
         if ($categoryButton.length > 0) {
             $categoryButton.trigger('click');
