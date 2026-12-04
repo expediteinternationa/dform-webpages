@@ -1,0 +1,16 @@
+http://dform.co.in {
+    redir https://www.dform.co.in{uri} permanent
+}
+
+http://www.dform.co.in {
+    redir https://www.dform.co.in{uri} permanent
+}
+
+https://dform.co.in {
+    redir https://www.dform.co.in{uri} permanent
+}
+
+https://www.dform.co.in {
+    encode gzip
+    reverse_proxy dform:80
+}
