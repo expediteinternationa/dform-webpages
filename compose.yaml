@@ -1,0 +1,30 @@
+services:
+  dform:
+    build: .
+    image: dform-php:1.0
+    container_name: dform-production
+    expose:
+      - "80"
+    volumes:
+      - dform-data:/var/www/html/data
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2
+    container_name: dform-caddy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    restart: unless-stopped
+    depends_on:
+      - dform
+
+volumes:
+  dform-data:
+  caddy-data:
+  caddy-config:
