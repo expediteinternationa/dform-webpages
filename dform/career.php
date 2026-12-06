@@ -9,7 +9,7 @@ require 'src/SMTP.php';
 require_once __DIR__ . '/load-env.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: career.html?v=2');
+    header('Location: career.html');
     exit;
 }
 
@@ -99,7 +99,7 @@ try {
     $mail->addAttachment($cv['tmp_name'], $cv['name']);
     $mail->send();
 
-    header('Location: career.html?v=2&application=submitted#career-application');
+    header('Location: career.html?application=submitted#career-application');
     exit;
 } catch (Exception $e) {
     http_response_code(500);

@@ -69,7 +69,6 @@
             { id: 'about', href: 'about.html' },
             { id: 'services', href: 'service.html' },
             { id: 'projects', href: 'project.html' },
-            { id: 'team', href: 'team.html' },
             { id: 'appointment', href: 'appointment.html' }
         ];
         var activeHref = 'index.html';
@@ -81,8 +80,8 @@
             }
         }
 
-        $('.navbar-nav .nav-link, .navbar-nav .dropdown-item[href="team.html"], .sticky-top a.btn[href]').removeClass('active');
-        $('.navbar-nav .nav-link, .navbar-nav .dropdown-item[href="team.html"], .sticky-top a.btn[href]').filter(function () {
+        $('.navbar-nav .nav-link, .sticky-top a.btn[href]').removeClass('active');
+        $('.navbar-nav .nav-link, .sticky-top a.btn[href]').filter(function () {
             if (this.getAttribute('href') === '#') {
                 return false;
             }

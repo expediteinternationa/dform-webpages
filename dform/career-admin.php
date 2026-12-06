@@ -214,7 +214,7 @@ $pageNotice = isset($_GET['saved']) ? 'Opening saved.' : (isset($_GET['deleted']
                 <h1 class="mb-1">Career Openings</h1>
                 <p class="mb-0">Manage the roles displayed on the public Career page.</p>
             </div>
-            <a class="btn btn-outline-primary" href="career.html?v=2">View Career page</a>
+            <a class="btn btn-outline-primary" href="career.html">View Career page</a>
         </div>
 
         <?php if ($pageNotice !== ''): ?>

@@ -48,8 +48,7 @@
                 <div class="nav-item dropdown">
                     <a href="#" class="nav-link dropdown-toggle active" data-bs-toggle="dropdown">Explore</a>
                     <div class="dropdown-menu border-0 m-0">
-                        <a href="team.html" class="dropdown-item">Team Members</a>
-                        <a href="career.html?v=2" class="dropdown-item active">Career</a>
+                        <a href="career.html" class="dropdown-item active">Career</a>
                     </div>
                 </div>
                 <a href="contact.html" class="nav-item nav-link">Contact</a>
@@ -73,7 +72,7 @@
             </section>
             <div class="row g-5">
                 <div class="col-lg-5 wow fadeInUp" data-wow-delay="0.1s">
-                    <h4 class="section-title">Join Our Team</h4>
+                    <h4 class="section-title">Career Opportunities</h4>
                     <h1 class="display-5 mb-4 career-title">Build Your Career With <span> Dform</span></h1>
                     <p class="mb-4">
                         We at <strong>"D-FORM"</strong> are always looking out for talented, committed and enthusiastic
@@ -225,7 +224,7 @@
         if (new URLSearchParams(window.location.search).get('application') === 'submitted') {
             applicationSuccess.hidden = false;
             window.setTimeout(function () {
-                window.location.replace('career.html?v=2');
+                window.location.replace('career.html');
             }, 5000);
         }
 
