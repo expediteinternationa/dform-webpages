@@ -107,19 +107,29 @@
     $('#projects .carousel-inner').each(function () {
         var $inner = $(this);
         var slides = $inner.children('.carousel-item').get();
+        var carouselId = $inner.parent().attr('id');
         var firstSlideNumbers = {
             residentialCarousel: 1,
             itParksCarousel: 24,
             educationalCarousel: 34,
             infrastructureCarousel: 43
         };
-        var firstSlideNumber = firstSlideNumbers[$inner.parent().attr('id')];
+        var slideOrders = {
+            educationalCarousel: [34, 42, 41, 37, 40, 38, 39, 36, 35],
+            infrastructureCarousel: [43, 46, 47, 49, 50, 51, 48, 44, 45]
+        };
+        var firstSlideNumber = firstSlideNumbers[carouselId];
+        var slideOrder = slideOrders[carouselId];
 
         slides.sort(function (first, second) {
             var firstMatch = $(first).find('img').attr('src').match(/-(\d+)\.[^.]+$/);
             var secondMatch = $(second).find('img').attr('src').match(/-(\d+)\.[^.]+$/);
             var firstNumber = firstMatch ? Number(firstMatch[1]) : 0;
             var secondNumber = secondMatch ? Number(secondMatch[1]) : 0;
+
+            if (slideOrder) {
+                return slideOrder.indexOf(firstNumber) - slideOrder.indexOf(secondNumber);
+            }
 
             if (firstNumber === firstSlideNumber || secondNumber === firstSlideNumber) {
                 return firstNumber === firstSlideNumber ? -1 : 1;
@@ -158,28 +168,6 @@
                         break;
                     }
                 }
-            }
-        }
-
-        if ($inner.parent().attr('id') === 'infrastructureCarousel') {
-            var slide50Index = -1;
-            var slide51Index = -1;
-
-            for (var i = 0; i < slides.length; i++) {
-                var source = $(slides[i]).find('img').attr('src');
-                if (/Presentation1-50\.jpg$/.test(source)) {
-                    slide50Index = i;
-                } else if (/Presentation1-51\.jpg$/.test(source)) {
-                    slide51Index = i;
-                }
-            }
-
-            if (slide50Index !== -1 && slide51Index !== -1 && slide51Index !== slide50Index + 1) {
-                var slide51 = slides.splice(slide51Index, 1)[0];
-                if (slide51Index < slide50Index) {
-                    slide50Index--;
-                }
-                slides.splice(slide50Index + 1, 0, slide51);
             }
         }
 
