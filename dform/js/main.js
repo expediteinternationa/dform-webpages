@@ -109,23 +109,26 @@
         var slides = $inner.children('.carousel-item').get();
         var carouselId = $inner.parent().attr('id');
         var firstSlideNumbers = {
-            residentialCarousel: 1,
             itParksCarousel: 24,
             educationalCarousel: 34,
             infrastructureCarousel: 43
         };
         var slideOrders = {
             educationalCarousel: [34, 42, 41, 37, 40, 38, 39, 36, 35],
-            infrastructureCarousel: [43, 46, 47, 49, 50, 51, 48, 44, 45]
+            infrastructureCarousel: [43, 44, 45, 46, 47, 48, 49, 50, 51]
         };
         var firstSlideNumber = firstSlideNumbers[carouselId];
         var slideOrder = slideOrders[carouselId];
 
         slides.sort(function (first, second) {
-            var firstMatch = $(first).find('img').attr('src').match(/-(\d+)\.[^.]+$/);
-            var secondMatch = $(second).find('img').attr('src').match(/-(\d+)\.[^.]+$/);
+            var firstMatch = $(first).find('img').attr('src').match(/Presentation(?:1-)?(\d+)\.[^.]+$/);
+            var secondMatch = $(second).find('img').attr('src').match(/Presentation(?:1-)?(\d+)\.[^.]+$/);
             var firstNumber = firstMatch ? Number(firstMatch[1]) : 0;
             var secondNumber = secondMatch ? Number(secondMatch[1]) : 0;
+
+            if (carouselId === 'residentialCarousel') {
+                return firstNumber - secondNumber;
+            }
 
             if (slideOrder) {
                 return slideOrder.indexOf(firstNumber) - slideOrder.indexOf(secondNumber);
@@ -137,39 +140,6 @@
 
             return secondNumber - firstNumber;
         });
-
-        if ($inner.parent().attr('id') === 'residentialCarousel') {
-            var residentialSlide22Index = -1;
-            var residentialSlide23Index = -1;
-            var residentialSlide5Index = -1;
-
-            for (var j = 0; j < slides.length; j++) {
-                var residentialSource = $(slides[j]).find('img').attr('src');
-                if (/Residential\/Presentation1-22\.jpg$/.test(residentialSource)) {
-                    residentialSlide22Index = j;
-                } else if (/Residential\/Presentation1-23\.jpg$/.test(residentialSource)) {
-                    residentialSlide23Index = j;
-                } else if (/Residential\/Presentation1-5\.jpg$/.test(residentialSource)) {
-                    residentialSlide5Index = j;
-                }
-            }
-
-            if (residentialSlide22Index !== -1
-                && residentialSlide23Index !== -1
-                && residentialSlide5Index !== -1) {
-                var residentialSlide22 = slides[residentialSlide22Index];
-                var residentialSlide23 = slides[residentialSlide23Index];
-                slides.splice(Math.max(residentialSlide22Index, residentialSlide23Index), 1);
-                slides.splice(Math.min(residentialSlide22Index, residentialSlide23Index), 1);
-
-                for (var k = 0; k < slides.length; k++) {
-                    if (/Residential\/Presentation1-5\.jpg$/.test($(slides[k]).find('img').attr('src'))) {
-                        slides.splice(k, 0, residentialSlide22, residentialSlide23);
-                        break;
-                    }
-                }
-            }
-        }
 
         var $slides = $(slides);
         $slides.removeClass('active');
