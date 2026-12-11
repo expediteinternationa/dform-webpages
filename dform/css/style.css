@@ -467,13 +467,23 @@ h6,
 }
 
 .about-img img {
+    width: 64%;
     height: auto;
     aspect-ratio: 16 / 9;
+    top: 0;
+    left: 0;
 }
 
 .about-img img:last-child,
 .feature-img img:last-child {
     margin: 20% 0 0 40%;
+}
+
+.about-img img:last-child {
+    top: 20%;
+    left: 40%;
+    width: 60%;
+    margin: 0;
 }
 
 .about-img::before,
@@ -489,7 +499,17 @@ h6,
 }
 
 .about-img::before {
-    height: 70%;
+    width: 64%;
+    height: 78%;
+    top: 7%;
+}
+
+@media (max-width: 991.98px) {
+    .about-img {
+        height: clamp(240px, 62vw, 400px);
+        min-height: 0;
+    }
+
 }
 
 
