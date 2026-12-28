@@ -1,0 +1,34 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "dform-webpages",
+  "main": "worker.mjs",
+  "compatibility_date": "2025-04-01",
+  "assets": {
+    "directory": "./.worker-assets",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": [
+      "/career-admin*",
+      "/api/*",
+      "/career-openings.php",
+      "/send-mail",
+      "/appointment",
+      "/career",
+      "/send_mail.php",
+      "/appointment.php",
+      "/career.php"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "dform-career-openings",
+      // Replace this local-only placeholder with the ID returned by `wrangler d1 create`.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}

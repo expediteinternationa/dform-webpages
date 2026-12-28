@@ -1,11 +1,21 @@
+DFORM website
 
+Local Node.js server
+  => Install dependencies with npm install.
+  => Configure the private .env file.
+  => Start the Express server with npm start.
 
-  
+Cloudflare Workers deployment
+  => The Worker serves the static site and the career admin/openings API.
+  => Email form submissions are not configured in the Worker yet.
+  => From this project folder, run npm install and npx wrangler login.
+  => Create the D1 database: npx wrangler d1 create dform-career-openings.
+  => Copy the database ID from Wrangler output into wrangler.jsonc.
+  => Apply the openings table migration: npx wrangler d1 migrations apply dform-career-openings --remote.
+  => Add CAREER_ADMIN_USERNAME, CAREER_ADMIN_PASSWORD, and SESSION_SECRET as Worker secrets in Cloudflare.
+  => Build and deploy from this project folder with npm run deploy:worker.
+  => The dform-webpages Worker must keep the www.dform.co.in custom domain/route.
+  => Open https://www.dform.co.in/career-admin/ to manage career openings.
 
-Career openings admin
-
-  => Serve the site with PHP enabled; the openings manager does not work on a static-only host.
-  => In the private root .env file, set CAREER_ADMIN_USERNAME and CAREER_ADMIN_PASSWORD to unique credentials.
-  => Use HTTPS when accessing the admin page.
-  => Open /career-admin.php to publish, edit, unpublish, or delete openings. like http://dform.local/career-admin.php
-  => The PHP process must be able to create and write to the data folder. The openings file is stored there and blocked from direct web access.
+The local .env file is not uploaded to Cloudflare. Worker secrets must be configured
+in the Cloudflare dashboard. Generate a unique, random SESSION_SECRET for production.
