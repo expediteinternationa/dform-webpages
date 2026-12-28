@@ -17,7 +17,7 @@
     <link href="lib/animate/animate.min.css" rel="stylesheet">
     <link href="lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet">
     <link href="css/bootstrap.min.css" rel="stylesheet">
-    <link href="css/style.css?v=17" rel="stylesheet">
+    <link href="css/style.css?v=44" rel="stylesheet">
 </head>
 
 <body>
@@ -93,7 +93,7 @@
                             Your application has been submitted successfully.
                         </div>
                         <h3 class="mb-4">Upload Your CV</h3>
-                        <form action="career.php" method="POST" enctype="multipart/form-data">
+                        <form action="/career" method="POST" enctype="multipart/form-data">
                             <div class="row g-3 mb-4">
                                 <div class="col-md-6">
                                     <label class="form-label" for="name">Name <span class="text-primary">*</span></label>
@@ -160,7 +160,7 @@
             openingsStatus.appendChild(document.createTextNode(' to send us your CV.'));
         }
 
-        fetch('career-openings.php', { headers: { Accept: 'application/json' } })
+        fetch('/api/career-openings', { headers: { Accept: 'application/json' } })
             .then(function (response) {
                 if (!response.ok) {
                     throw new Error('Unable to load career openings.');
@@ -218,7 +218,7 @@
                 showNoOpeningsMessage();
             });
 
-        const careerForm = document.querySelector('form[action="career.php"]');
+        const careerForm = document.querySelector('form[action="/career"]');
         const cvInput = document.getElementById('cv');
         const cvError = document.getElementById('cvError');
         const maxCvSize = 5 * 1024 * 1024;

@@ -959,7 +959,7 @@ h6,
 @media (max-width: 991.98px) {
     .project-nav-item {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 34px;
+        grid-template-columns: max-content 34px minmax(0, 1fr);
         align-items: center;
     }
 
