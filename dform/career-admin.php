@@ -3,6 +3,7 @@
 require_once __DIR__ . '/load-env.php';
 require_once __DIR__ . '/career-openings-storage.php';
 
+
 session_name('DFORMCAREERSESSID');
 ini_set('session.use_strict_mode', '1');
 ini_set('session.use_only_cookies', '1');
