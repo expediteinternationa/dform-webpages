@@ -8,7 +8,7 @@ Local Node.js server
 Cloudflare Workers deployment
   => The Worker serves the static site and the career admin/openings API.
   => Career openings are stored as JSON in the Cloudflare Workers KV namespace bound as CAREER_DATA; no SQL database is used.
-  => Appointment requests use SMTP from the Worker; contact and career application email handling are not configured yet.
+  => Appointment and contact requests use SMTP from the Worker; career application email handling is not configured yet.
   => From this project folder, run npm install and npx wrangler login --browser=false; open the printed URL to authorize Wrangler.
   => Add CAREER_ADMIN_USERNAME, CAREER_ADMIN_PASSWORD, and SESSION_SECRET as Worker secrets in Cloudflare.
   => Configure SMTP_USERNAME, SMTP_PASSWORD, SMTP_HOST, SMTP_PORT, and APPOINTMENT_RECEIVER in Worker variables/secrets.

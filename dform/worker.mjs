@@ -118,23 +118,31 @@ function textResponse(body, status) {
   });
 }
 
-function appointmentSuccessPage() {
+function formSuccessPage(title, message, redirectUrl) {
   return htmlResponse(`<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="refresh" content="3;url=/appointment.html">
-  <title>Appointment Submitted - DFORM</title>
+  <meta http-equiv="refresh" content="3;url=${escapeHtml(redirectUrl)}">
+  <title>${escapeHtml(title)} - DFORM</title>
 </head>
 <body>
   <main class="container py-5">
-    <h1>Appointment submitted successfully!</h1>
-    <p>Thank you for contacting us. We will contact you shortly.</p>
-    <p><a href="/appointment.html">Return to the appointment page</a></p>
+    <h1>${escapeHtml(title)}</h1>
+    <p>${escapeHtml(message)}</p>
+    <p><a href="${escapeHtml(redirectUrl)}">Return to the page</a></p>
   </main>
 </body>
 </html>`);
+}
+
+function appointmentSuccessPage() {
+  return formSuccessPage(
+    'Appointment submitted successfully!',
+    'Thank you for contacting us. We will contact you shortly.',
+    '/appointment.html'
+  );
 }
 
 function makeCsrfValue() {
@@ -374,6 +382,59 @@ async function handleAppointment(request, env) {
   }
 }
 
+async function handleContact(request, env) {
+  if (!env.SMTP_USERNAME || !env.SMTP_PASSWORD) {
+    return textResponse('Contact email is not configured. Set SMTP_USERNAME and SMTP_PASSWORD in Worker secrets.', 503);
+  }
+
+  let form;
+  try {
+    form = await request.formData();
+  } catch {
+    return textResponse('Invalid contact form submission.', 400);
+  }
+
+  const fields = {
+    name: formString(form, 'name'),
+    email: formString(form, 'email'),
+    subject: formString(form, 'subject'),
+    message: formString(form, 'message')
+  };
+  const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email);
+  if (!fields.name || fields.name.length > 120 ||
+      !validEmail || fields.email.length > 254 ||
+      !fields.subject || fields.subject.length > 200 ||
+      !fields.message || fields.message.length > 5000) {
+    return textResponse('Please fill in all contact fields correctly.', 400);
+  }
+
+  const html = `<h2>New Contact Request</h2>
+    <table border="1" cellpadding="8" cellspacing="0" width="100%">
+      ${[
+        ['Name', fields.name], ['Email', fields.email],
+        ['Subject', fields.subject], ['Message', fields.message.replace(/\n/g, '<br>')]
+      ].map(([label, value]) => `<tr><td><strong>${escapeHtml(label)}</strong></td><td>${escapeHtml(value)}</td></tr>`).join('')}
+    </table>`;
+
+  try {
+    const { sendSmtpEmail } = await import('./smtp-worker.mjs');
+    await sendSmtpEmail(env, {
+      to: env.CONTACT_RECEIVER || env.SMTP_USERNAME,
+      replyTo: fields.email,
+      subject: 'New DFORM contact form submission',
+      html
+    });
+    return formSuccessPage(
+      'Thank you!',
+      'Your message has been sent.',
+      '/contact.html'
+    );
+  } catch (error) {
+    console.error('Unable to send contact request.', error);
+    return textResponse('Message could not be sent. Please try again later.', 502);
+  }
+}
+
 async function handleCareerAdmin(request, env) {
   if (request.method !== 'GET' && request.method !== 'POST') {
     return textResponse('Method not allowed.', 405);
@@ -568,8 +629,11 @@ export default {
     if (request.method === 'POST' && ['/appointment', '/appointment.php'].includes(pathname)) {
       return handleAppointment(request, env);
     }
+    if (request.method === 'POST' && ['/send-mail', '/send_mail.php'].includes(pathname)) {
+      return handleContact(request, env);
+    }
     if (request.method === 'POST' &&
-        ['/send-mail', '/career', '/send_mail.php', '/career.php'].includes(pathname)) {
+        ['/career', '/career.php'].includes(pathname)) {
       return textResponse('Email submissions are not configured for this Worker yet.', 503);
     }
 

@@ -66,12 +66,12 @@ async function writeLine(writer, value) {
   await writer.write(encoder.encode(`${value}\r\n`));
 }
 
-export async function sendSmtpEmail(env, { replyTo, html, subject }) {
+export async function sendSmtpEmail(env, { to, replyTo, html, subject }) {
   const host = env.SMTP_HOST || 'smtp.gmail.com';
   const port = Number(env.SMTP_PORT || 587);
   const username = env.SMTP_USERNAME || '';
   const password = env.SMTP_PASSWORD || '';
-  const recipient = env.APPOINTMENT_RECEIVER || username;
+  const recipient = to || username;
 
   if (!username || !password || !Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error('SMTP settings are incomplete.');

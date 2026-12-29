@@ -115,7 +115,7 @@ test('unauthenticated changes are rejected and deferred email forms fail explici
   }), env);
   assert.equal(response.status, 403);
 
-  response = await worker.fetch(new Request('https://example.test/send-mail', {
+  response = await worker.fetch(new Request('https://example.test/career', {
     method: 'POST'
   }), env);
   assert.equal(response.status, 503);
@@ -149,6 +149,33 @@ test('appointment requests validate form fields and require SMTP credentials', a
   }), env);
   assert.equal(response.status, 400);
   assert.match(await response.text(), /fill in all appointment fields correctly/);
+});
+
+test('contact requests validate form fields and require SMTP credentials', async () => {
+  const env = createEnv();
+  const body = new URLSearchParams({
+    name: 'Test',
+    email: 'not-an-email',
+    subject: 'Question',
+    message: 'Contact request'
+  });
+  let response = await worker.fetch(new Request('https://example.test/send-mail', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body
+  }), env);
+  assert.equal(response.status, 503);
+  assert.match(await response.text(), /Contact email is not configured/);
+
+  env.SMTP_USERNAME = 'smtp@example.test';
+  env.SMTP_PASSWORD = 'test-smtp-password';
+  response = await worker.fetch(new Request('https://example.test/send-mail', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body
+  }), env);
+  assert.equal(response.status, 400);
+  assert.match(await response.text(), /fill in all contact fields correctly/);
 });
 
 test('career endpoints report a missing KV binding', async () => {
