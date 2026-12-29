@@ -363,6 +363,7 @@ app.use('/scss', express.static(path.join(root, 'scss')));
 
 app.get(['/', '/index.html'], (_req, res) => res.sendFile(path.join(root, 'index.html')));
 app.get('/contact', (_req, res) => res.sendFile(path.join(root, 'contact.html')));
+app.get('/appointment', (_req, res) => res.sendFile(path.join(root, 'appointment.html')));
 app.get(/\/.+\.html$/, (req, res) => {
   const requested = path.basename(req.path);
   const pagePath = path.join(root, requested);

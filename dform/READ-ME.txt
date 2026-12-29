@@ -20,3 +20,5 @@ The local .env file is not uploaded to Cloudflare. Worker secrets must be config
 in the Cloudflare dashboard. Generate a unique, random SESSION_SECRET for production.
 The local Node.js server stores openings in data/career-openings.json; the hosted Worker
 stores the same JSON data in Workers KV because Worker filesystems are not persistent.
+
+npx wrangler login --browser=false 

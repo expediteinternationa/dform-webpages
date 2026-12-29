@@ -34,6 +34,13 @@ function csrfFrom(html) {
   return match[1];
 }
 
+test('career admin login is served at the path without a trailing slash', async () => {
+  const env = createEnv();
+  const response = await worker.fetch(new Request('https://example.test/career-admin'), env);
+  assert.equal(response.status, 200);
+  assert.match(await response.text(), /Career Openings/);
+});
+
 test('admin login saves openings and exposes only active openings through the API', async () => {
   const env = createEnv();
   let response = await worker.fetch(new Request('https://example.test/career-admin/'), env);
