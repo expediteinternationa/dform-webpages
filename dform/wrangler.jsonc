@@ -1,0 +1,37 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "dform-webpages",
+  "main": "worker.mjs",
+  "compatibility_date": "2025-04-01",
+  "routes": [
+    {
+      "pattern": "www.dform.co.in/*",
+      "zone_name": "dform.co.in"
+    }
+  ],
+  "assets": {
+    "directory": "./.worker-assets",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": [
+      "/career-admin*",
+      "/api/*",
+      "/career-openings.php",
+      "/send-mail",
+      "/appointment",
+      "/career",
+      "/send_mail.php",
+      "/appointment.php",
+      "/career.php"
+    ]
+  },
+  "r2_buckets": [
+    {
+      "binding": "CAREER_DATA",
+      "bucket_name": "dform-career-openings"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}
