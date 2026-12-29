@@ -340,7 +340,7 @@ async function handleCareer(request, env) {
       attachments: [attachment]
     });
     return Response.redirect(
-      new URL('/career.html?application=submitted#career-application', request.url),
+      new URL('/career-success.html', request.url),
       303
     );
   } catch (error) {

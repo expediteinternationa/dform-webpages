@@ -198,7 +198,7 @@ app.post('/career', upload.single('cv'), async (req, res) => {
         <p><strong>Position:</strong> ${escapeHtml(position)}</p>`,
       attachments: [{ filename: cv.originalname, content: cv.buffer }]
     });
-    res.redirect('/career.html?application=submitted#career-application');
+    res.redirect('/career-success.html');
   } catch (error) {
     console.error(error);
     res.status(500).send('Unable to submit the application. Please try again later.');

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../worker.mjs';
-import { buildSmtpMessage } from '../smtp-message.mjs';
+import { buildSmtpMessage, encodeBase64 } from '../smtp-message.mjs';
 
 function createCareerStorage() {
   const objects = new Map();
@@ -54,6 +54,11 @@ test('SMTP career email contains the CV as a safely encoded MIME attachment', ()
   assert.match(message, /Content-Type: application\/pdf; name="resume\.pdf"/);
   assert.match(message, /AAF\//);
   assert.doesNotMatch(message, /\r\nBcc: attacker@example\.test/);
+});
+
+test('SMTP credentials can be encoded for AUTH LOGIN', () => {
+  assert.equal(encodeBase64('smtp@example.test'), 'c210cEBleGFtcGxlLnRlc3Q=');
+  assert.equal(encodeBase64(new Uint8Array([0, 1, 127])), 'AAF/');
 });
 
 test('career admin login is served at the path without a trailing slash', async () => {

@@ -1,6 +1,6 @@
 const encoder = new TextEncoder();
 
-function base64(value) {
+export function encodeBase64(value) {
   const bytes = typeof value === 'string' ? encoder.encode(value) : value;
   let binary = '';
   for (let offset = 0; offset < bytes.length; offset += 0x8000) {
@@ -14,7 +14,7 @@ function wrapBase64(value) {
 }
 
 function encodedHeader(value) {
-  return `=?UTF-8?B?${base64(value)}?=`;
+  return `=?UTF-8?B?${encodeBase64(value)}?=`;
 }
 
 export function buildSmtpMessage({ username, recipient, replyTo, subject, html, attachments = [] }) {
@@ -34,7 +34,7 @@ export function buildSmtpMessage({ username, recipient, replyTo, subject, html, 
       'Content-Type: text/html; charset=UTF-8',
       'Content-Transfer-Encoding: base64',
       '',
-      wrapBase64(base64(html))
+      wrapBase64(encodeBase64(html))
     ];
     for (const attachment of attachments) {
       parts.push(
@@ -43,7 +43,7 @@ export function buildSmtpMessage({ username, recipient, replyTo, subject, html, 
         'Content-Transfer-Encoding: base64',
         `Content-Disposition: attachment; filename="${attachment.filename}"`,
         '',
-        wrapBase64(base64(attachment.content))
+        wrapBase64(encodeBase64(attachment.content))
       );
     }
     parts.push(`--${boundary}--`);
@@ -59,7 +59,7 @@ export function buildSmtpMessage({ username, recipient, replyTo, subject, html, 
       'Content-Type: text/html; charset=UTF-8',
       'Content-Transfer-Encoding: base64',
       '',
-      wrapBase64(base64(html))
+      wrapBase64(encodeBase64(html))
     ].join('\r\n');
   }
 

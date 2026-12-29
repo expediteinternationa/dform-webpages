@@ -1,5 +1,5 @@
 import { connect } from 'cloudflare:sockets';
-import { buildSmtpMessage } from './smtp-message.mjs';
+import { buildSmtpMessage, encodeBase64 } from './smtp-message.mjs';
 
 const encoder = new TextEncoder();
 
@@ -108,9 +108,9 @@ export async function sendSmtpEmail(env, { to, replyTo, html, subject, attachmen
 
     await writeLine(writer, 'AUTH LOGIN');
     await expectReply(readLine, [334], 'authentication');
-    await writeLine(writer, base64(username));
+    await writeLine(writer, encodeBase64(username));
     await expectReply(readLine, [334], 'username');
-    await writeLine(writer, base64(password));
+    await writeLine(writer, encodeBase64(password));
     await expectReply(readLine, [235], 'password');
 
     await writeLine(writer, `MAIL FROM:<${username}>`);
