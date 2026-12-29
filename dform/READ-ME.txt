@@ -22,3 +22,4 @@ The local Node.js server stores openings in data/career-openings.json; the hoste
 stores the same JSON data in Workers KV because Worker filesystems are not persistent.
 
 npx wrangler login --browser=false 
+npm run deploy:worker
