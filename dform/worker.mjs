@@ -118,6 +118,25 @@ function textResponse(body, status) {
   });
 }
 
+function appointmentSuccessPage() {
+  return htmlResponse(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="3;url=/appointment.html">
+  <title>Appointment Submitted - DFORM</title>
+</head>
+<body>
+  <main class="container py-5">
+    <h1>Appointment submitted successfully!</h1>
+    <p>Thank you for contacting us. We will contact you shortly.</p>
+    <p><a href="/appointment.html">Return to the appointment page</a></p>
+  </main>
+</body>
+</html>`);
+}
+
 function makeCsrfValue() {
   return base64UrlEncode(crypto.getRandomValues(new Uint8Array(24)));
 }
@@ -258,10 +277,10 @@ function formText(form, name) {
 }
 
 async function loadOpenings(storage) {
-  const object = await storage.get(OPENINGS_OBJECT_KEY);
-  if (!object) return [];
+  const value = await storage.get(OPENINGS_OBJECT_KEY);
+  if (value === null) return [];
 
-  const openings = await object.json();
+  const openings = JSON.parse(value);
   if (!Array.isArray(openings)) {
     throw new Error('Career openings JSON must contain an array.');
   }
@@ -269,9 +288,7 @@ async function loadOpenings(storage) {
 }
 
 async function saveOpenings(storage, openings) {
-  await storage.put(OPENINGS_OBJECT_KEY, JSON.stringify(openings), {
-    httpMetadata: { contentType: 'application/json; charset=utf-8' }
-  });
+  await storage.put(OPENINGS_OBJECT_KEY, JSON.stringify(openings));
 }
 
 async function handleOpeningsApi(request, env) {
@@ -299,6 +316,61 @@ async function handleOpeningsApi(request, env) {
   } catch (error) {
     console.error('Unable to read career openings.', error);
     return Response.json({ error: 'Career openings are temporarily unavailable.' }, { status: 500 });
+  }
+}
+
+async function handleAppointment(request, env) {
+  if (!env.SMTP_USERNAME || !env.SMTP_PASSWORD) {
+    return textResponse('Appointment email is not configured. Set SMTP_USERNAME and SMTP_PASSWORD in Worker secrets.', 503);
+  }
+
+  let form;
+  try {
+    form = await request.formData();
+  } catch {
+    return textResponse('Invalid appointment form submission.', 400);
+  }
+
+  const fields = {
+    name: formString(form, 'name'),
+    email: formString(form, 'email'),
+    mobile: formString(form, 'mobile'),
+    service: formString(form, 'service'),
+    date: formString(form, 'date'),
+    time: formString(form, 'time'),
+    message: formString(form, 'message')
+  };
+  const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email);
+  if (!fields.name || fields.name.length > 120 ||
+      !validEmail || fields.email.length > 254 ||
+      !fields.mobile || fields.mobile.length > 40 ||
+      !fields.service || fields.service.length > 100 ||
+      !fields.date || fields.date.length > 100 ||
+      !fields.time || fields.time.length > 100 ||
+      !fields.message || fields.message.length > 5000) {
+    return textResponse('Please fill in all appointment fields correctly.', 400);
+  }
+
+  const html = `<h2>New Appointment Request</h2>
+    <table border="1" cellpadding="8" cellspacing="0" width="100%">
+      ${[
+        ['Name', fields.name], ['Email', fields.email], ['Mobile', fields.mobile],
+        ['Service', fields.service], ['Date', fields.date], ['Time', fields.time],
+        ['Message', fields.message.replace(/\n/g, '<br>')]
+      ].map(([label, value]) => `<tr><td><strong>${escapeHtml(label)}</strong></td><td>${escapeHtml(value)}</td></tr>`).join('')}
+    </table>`;
+
+  try {
+    const { sendSmtpEmail } = await import('./smtp-worker.mjs');
+    await sendSmtpEmail(env, {
+      replyTo: fields.email,
+      subject: 'New Appointment Request',
+      html
+    });
+    return appointmentSuccessPage();
+  } catch (error) {
+    console.error('Unable to send appointment request.', error);
+    return textResponse('Unable to submit the appointment. Please try again later.', 502);
   }
 }
 
@@ -493,8 +565,11 @@ export default {
     if (pathname === '/career-openings.php') {
       return Response.redirect(new URL('/api/career-openings', request.url), 307);
     }
+    if (request.method === 'POST' && ['/appointment', '/appointment.php'].includes(pathname)) {
+      return handleAppointment(request, env);
+    }
     if (request.method === 'POST' &&
-        ['/send-mail', '/appointment', '/career', '/send_mail.php', '/appointment.php', '/career.php'].includes(pathname)) {
+        ['/send-mail', '/career', '/send_mail.php', '/career.php'].includes(pathname)) {
       return textResponse('Email submissions are not configured for this Worker yet.', 503);
     }
 

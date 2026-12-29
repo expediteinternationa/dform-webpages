@@ -25,10 +25,10 @@
       "/career.php"
     ]
   },
-  "r2_buckets": [
+  "kv_namespaces": [
     {
       "binding": "CAREER_DATA",
-      "bucket_name": "dform-career-openings"
+      "id": "321a21d122b241d69ff6d68101c7c905"
     }
   ],
   "observability": {

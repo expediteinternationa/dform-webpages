@@ -7,11 +7,11 @@ Local Node.js server
 
 Cloudflare Workers deployment
   => The Worker serves the static site and the career admin/openings API.
-  => Career openings are stored as career-openings.json in a Cloudflare R2 bucket; no SQL database is used.
-  => Email form submissions are not configured in the Worker yet.
-  => From this project folder, run npm install and npx wrangler login.
-  => If it does not already exist, create the R2 bucket: npx wrangler r2 bucket create dform-career-openings.
+  => Career openings are stored as JSON in the Cloudflare Workers KV namespace bound as CAREER_DATA; no SQL database is used.
+  => Appointment requests use SMTP from the Worker; contact and career application email handling are not configured yet.
+  => From this project folder, run npm install and npx wrangler login --browser=false; open the printed URL to authorize Wrangler.
   => Add CAREER_ADMIN_USERNAME, CAREER_ADMIN_PASSWORD, and SESSION_SECRET as Worker secrets in Cloudflare.
+  => Configure SMTP_USERNAME, SMTP_PASSWORD, SMTP_HOST, SMTP_PORT, and APPOINTMENT_RECEIVER in Worker variables/secrets.
   => Build and deploy from this project folder with npm run deploy:worker.
   => The www.dform.co.in production route is declared in wrangler.jsonc; keep the domain in the dform.co.in Cloudflare zone.
   => Open https://www.dform.co.in/career-admin/ to manage career openings.
@@ -19,4 +19,4 @@ Cloudflare Workers deployment
 The local .env file is not uploaded to Cloudflare. Worker secrets must be configured
 in the Cloudflare dashboard. Generate a unique, random SESSION_SECRET for production.
 The local Node.js server stores openings in data/career-openings.json; the hosted Worker
-stores the same JSON data in R2 because Worker filesystems are not persistent.
+stores the same JSON data in Workers KV because Worker filesystems are not persistent.
