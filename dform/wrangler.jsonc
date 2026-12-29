@@ -5,6 +5,10 @@
   "compatibility_date": "2025-04-01",
   "routes": [
     {
+      "pattern": "www.dform.co.in/career-admin*",
+      "zone_name": "dform.co.in"
+    },
+    {
       "pattern": "www.dform.co.in/*",
       "zone_name": "dform.co.in"
     }

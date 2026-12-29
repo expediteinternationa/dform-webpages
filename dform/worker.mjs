@@ -266,6 +266,89 @@ function formText(form, name) {
   return typeof value === 'string' ? value : '';
 }
 
+async function handleCareer(request, env) {
+  if (!env.SMTP_USERNAME || !env.SMTP_PASSWORD) {
+    return textResponse('Career email is not configured. Set SMTP_USERNAME and SMTP_PASSWORD in Worker secrets.', 503);
+  }
+
+  const maxCvSize = 5 * 1024 * 1024;
+  const contentLength = Number(request.headers.get('Content-Length'));
+  if (Number.isFinite(contentLength) && contentLength > maxCvSize + 1024 * 1024) {
+    return textResponse('CV files must be 5 MB or smaller.', 413);
+  }
+
+  let form;
+  try {
+    form = await request.formData();
+  } catch {
+    return textResponse('Invalid career application submission.', 400);
+  }
+
+  const name = formString(form, 'name');
+  const email = formString(form, 'email');
+  const phone = formString(form, 'phone');
+  const position = formString(form, 'position');
+  const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  if (!name || name.length > 120 || !validEmail || email.length > 254 ||
+      !phone || phone.length > 40 || !position || position.length > 100) {
+    return textResponse('Please enter your name, valid email address, phone number, and position.', 400);
+  }
+
+  const cv = form.get('cv');
+  if (!cv || typeof cv === 'string' || typeof cv.arrayBuffer !== 'function' || !cv.name) {
+    return textResponse('Please attach your CV.', 400);
+  }
+  if (cv.size > maxCvSize) {
+    return textResponse('CV files must be 5 MB or smaller.', 413);
+  }
+  if (cv.size === 0) {
+    return textResponse('Please attach a non-empty CV file.', 400);
+  }
+
+  const originalFilename = cv.name.split(/[\\/]/).pop();
+  const extension = originalFilename.slice(originalFilename.lastIndexOf('.')).toLowerCase();
+  const contentTypes = {
+    '.doc': 'application/msword',
+    '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    '.pdf': 'application/pdf'
+  };
+  if (!contentTypes[extension]) {
+    return textResponse('Only DOC, DOCX and PDF files are allowed.', 400);
+  }
+  const filenameBase = originalFilename.slice(0, -extension.length)
+    .replace(/[^A-Za-z0-9_-]/g, '_')
+    .slice(0, 80) || 'cv';
+  const filename = `${filenameBase}${extension}`;
+  const attachment = {
+    filename,
+    contentType: contentTypes[extension],
+    content: new Uint8Array(await cv.arrayBuffer())
+  };
+  const html = `<h2>New Career Application</h2>
+    <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+    <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+    <p><strong>Phone Number:</strong> ${escapeHtml(phone)}</p>
+    <p><strong>Position:</strong> ${escapeHtml(position)}</p>`;
+
+  try {
+    const { sendSmtpEmail } = await import('./smtp-worker.mjs');
+    await sendSmtpEmail(env, {
+      to: env.CAREER_RECEIVER || 'info@dform.co.in',
+      replyTo: email,
+      subject: `New Career Application - ${position}`,
+      html,
+      attachments: [attachment]
+    });
+    return Response.redirect(
+      new URL('/career.html?application=submitted#career-application', request.url),
+      303
+    );
+  } catch (error) {
+    console.error('Unable to send career application.', error);
+    return textResponse('Unable to submit the application. Please try again later.', 502);
+  }
+}
+
 async function loadOpenings(storage) {
   const value = await storage.get(OPENINGS_OBJECT_KEY);
   if (value === null) return [];
@@ -632,7 +715,7 @@ export default {
     }
     if (request.method === 'POST' &&
         ['/career', '/career.php'].includes(pathname)) {
-      return textResponse('Email submissions are not configured for this Worker yet.', 503);
+      return handleCareer(request, env);
     }
 
     return env.ASSETS.fetch(request);

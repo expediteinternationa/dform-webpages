@@ -1,4 +1,5 @@
 import { connect } from 'cloudflare:sockets';
+import { buildSmtpMessage } from './smtp-message.mjs';
 
 const encoder = new TextEncoder();
 
@@ -49,24 +50,11 @@ async function expectReply(readLine, expectedCodes, operation) {
   return reply;
 }
 
-function base64(value) {
-  const bytes = encoder.encode(value);
-  let binary = '';
-  for (let offset = 0; offset < bytes.length; offset += 0x8000) {
-    binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
-  }
-  return btoa(binary);
-}
-
-function wrapBase64(value) {
-  return value.match(/.{1,76}/g)?.join('\r\n') || '';
-}
-
 async function writeLine(writer, value) {
   await writer.write(encoder.encode(`${value}\r\n`));
 }
 
-export async function sendSmtpEmail(env, { to, replyTo, html, subject }) {
+export async function sendSmtpEmail(env, { to, replyTo, html, subject, attachments = [] }) {
   const host = env.SMTP_HOST || 'smtp.gmail.com';
   const port = Number(env.SMTP_PORT || 587);
   const username = env.SMTP_USERNAME || '';
@@ -132,17 +120,14 @@ export async function sendSmtpEmail(env, { to, replyTo, html, subject }) {
     await writeLine(writer, 'DATA');
     await expectReply(readLine, [354], 'message data');
 
-    const message = [
-      `From: DFORM Website <${username}>`,
-      `To: <${recipient}>`,
-      `Reply-To: <${replyTo}>`,
-      `Subject: ${subject}`,
-      'MIME-Version: 1.0',
-      'Content-Type: text/html; charset=UTF-8',
-      'Content-Transfer-Encoding: base64',
-      '',
-      wrapBase64(base64(html))
-    ].join('\r\n').replace(/(^|\r\n)\./g, '$1..');
+    const message = buildSmtpMessage({
+      username,
+      recipient,
+      replyTo,
+      subject,
+      html,
+      attachments
+    });
     await writer.write(encoder.encode(`${message}\r\n.\r\n`));
     await expectReply(readLine, [250], 'message delivery');
     await writeLine(writer, 'QUIT');

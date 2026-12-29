@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../worker.mjs';
+import { buildSmtpMessage } from '../smtp-message.mjs';
 
 function createCareerStorage() {
   const objects = new Map();
@@ -33,6 +34,27 @@ function csrfFrom(html) {
   assert.ok(match, 'CSRF form token is present');
   return match[1];
 }
+
+test('SMTP career email contains the CV as a safely encoded MIME attachment', () => {
+  const message = buildSmtpMessage({
+    username: 'smtp@example.test',
+    recipient: 'careers@example.test',
+    replyTo: 'applicant@example.test',
+    subject: 'New application\r\nBcc: attacker@example.test',
+    html: '<h2>New Career Application</h2>',
+    attachments: [{
+      filename: 'resume.pdf',
+      contentType: 'application/pdf',
+      content: new Uint8Array([0, 1, 127])
+    }]
+  });
+
+  assert.match(message, /Content-Type: multipart\/mixed; boundary="dform-[a-f0-9-]+"/);
+  assert.match(message, /Content-Disposition: attachment; filename="resume\.pdf"/);
+  assert.match(message, /Content-Type: application\/pdf; name="resume\.pdf"/);
+  assert.match(message, /AAF\//);
+  assert.doesNotMatch(message, /\r\nBcc: attacker@example\.test/);
+});
 
 test('career admin login is served at the path without a trailing slash', async () => {
   const env = createEnv();
@@ -113,7 +135,7 @@ test('admin login saves openings and exposes only active openings through the AP
   assert.deepEqual((await response.json()).openings, []);
 });
 
-test('unauthenticated changes are rejected and deferred email forms fail explicitly', async () => {
+test('unauthenticated changes are rejected and career email requires SMTP credentials', async () => {
   const env = createEnv();
   let response = await worker.fetch(new Request('https://example.test/career-admin/', {
     method: 'POST',
@@ -126,7 +148,35 @@ test('unauthenticated changes are rejected and deferred email forms fail explici
     method: 'POST'
   }), env);
   assert.equal(response.status, 503);
-  assert.match(await response.text(), /Email submissions are not configured/);
+  assert.match(await response.text(), /Career email is not configured/);
+});
+
+test('career applications require a supported CV no larger than 5 MB', async () => {
+  const env = createEnv();
+  env.SMTP_USERNAME = 'smtp@example.test';
+  env.SMTP_PASSWORD = 'test-smtp-password';
+
+  function makeApplication(cv) {
+    const form = new FormData();
+    form.set('name', 'Test Applicant');
+    form.set('email', 'applicant@example.test');
+    form.set('phone', '1234567890');
+    form.set('position', 'Architect');
+    if (cv) form.set('cv', cv);
+    return new Request('https://example.test/career', { method: 'POST', body: form });
+  }
+
+  let response = await worker.fetch(makeApplication(null), env);
+  assert.equal(response.status, 400);
+  assert.match(await response.text(), /Please attach your CV/);
+
+  response = await worker.fetch(makeApplication(new File(['resume'], 'resume.exe')), env);
+  assert.equal(response.status, 400);
+  assert.match(await response.text(), /Only DOC, DOCX and PDF files are allowed/);
+
+  response = await worker.fetch(makeApplication(new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'resume.pdf')), env);
+  assert.equal(response.status, 413);
+  assert.match(await response.text(), /5 MB or smaller/);
 });
 
 test('appointment requests validate form fields and require SMTP credentials', async () => {
