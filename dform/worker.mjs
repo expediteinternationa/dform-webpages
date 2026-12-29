@@ -1,5 +1,6 @@
 const SESSION_COOKIE = 'dform_admin_session';
 const LOGIN_CSRF_COOKIE = 'dform_login_csrf';
+const OPENINGS_OBJECT_KEY = 'career-openings.json';
 const SESSION_TTL_SECONDS = 8 * 60 * 60;
 const encoder = new TextEncoder();
 
@@ -256,11 +257,21 @@ function formText(form, name) {
   return typeof value === 'string' ? value : '';
 }
 
-async function loadOpenings(db) {
-  const result = await db.prepare(
-    'SELECT id, title, location, employment_type, description, active, created_at FROM career_openings ORDER BY created_at DESC'
-  ).all();
-  return (result.results || []).map(opening => ({ ...opening, active: opening.active === 1 }));
+async function loadOpenings(storage) {
+  const object = await storage.get(OPENINGS_OBJECT_KEY);
+  if (!object) return [];
+
+  const openings = await object.json();
+  if (!Array.isArray(openings)) {
+    throw new Error('Career openings JSON must contain an array.');
+  }
+  return openings.sort((left, right) => String(right.created_at || '').localeCompare(String(left.created_at || '')));
+}
+
+async function saveOpenings(storage, openings) {
+  await storage.put(OPENINGS_OBJECT_KEY, JSON.stringify(openings), {
+    httpMetadata: { contentType: 'application/json; charset=utf-8' }
+  });
 }
 
 async function handleOpeningsApi(request, env) {
@@ -270,16 +281,19 @@ async function handleOpeningsApi(request, env) {
       headers: { Allow: 'GET', 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
     });
   }
-  if (!env.DB) {
+  if (!env.CAREER_DATA) {
     return Response.json({ error: 'Career openings storage is not configured.' }, { status: 503 });
   }
 
   try {
-    const result = await env.DB.prepare(
-      'SELECT id, title, location, employment_type, description FROM career_openings WHERE active = 1 ORDER BY created_at DESC'
-    ).all();
     return Response.json(
-      { openings: result.results || [] },
+      {
+        openings: (await loadOpenings(env.CAREER_DATA))
+          .filter(opening => opening.active === true)
+          .map(({ id, title, location, employment_type, description }) => ({
+            id, title, location, employment_type, description
+          }))
+      },
       { headers: { 'Cache-Control': 'no-store, max-age=0' } }
     );
   } catch (error) {
@@ -296,8 +310,8 @@ async function handleCareerAdmin(request, env) {
   if (!env.CAREER_ADMIN_USERNAME || !env.CAREER_ADMIN_PASSWORD || !env.SESSION_SECRET) {
     return textResponse('Career admin is not configured. Set the admin username, admin password, and session secret in Worker secrets.', 503);
   }
-  if (!env.DB) {
-    return textResponse('Career openings database is not configured for this Worker.', 503);
+  if (!env.CAREER_DATA) {
+    return textResponse('Career openings JSON storage is not configured for this Worker.', 503);
   }
 
   const url = new URL(request.url);
@@ -313,7 +327,7 @@ async function handleCareerAdmin(request, env) {
     }
 
     try {
-      const openings = await loadOpenings(env.DB);
+      const openings = await loadOpenings(env.CAREER_DATA);
       let formValues = { id: '', title: '', location: '', employment_type: 'Full-time', description: '', active: true };
       const editId = url.searchParams.get('edit') || '';
       let errorMessage = '';
@@ -412,16 +426,31 @@ async function handleCareerAdmin(request, env) {
       if (!description || description.length > 5000) throw new ValidationError('Enter a description of up to 5,000 characters.');
 
       if (id) {
-        const existing = await env.DB.prepare('SELECT id FROM career_openings WHERE id = ?').bind(id).first();
-        if (!existing) throw new ValidationError('The opening to edit could not be found.');
-        await env.DB.prepare(
-          'UPDATE career_openings SET title = ?, location = ?, employment_type = ?, description = ?, active = ? WHERE id = ?'
-        ).bind(title, location, employmentType, description, active ? 1 : 0, id).run();
+        const openings = await loadOpenings(env.CAREER_DATA);
+        const existingIndex = openings.findIndex(opening => opening.id === id);
+        if (existingIndex === -1) throw new ValidationError('The opening to edit could not be found.');
+        openings[existingIndex] = {
+          ...openings[existingIndex],
+          title,
+          location,
+          employment_type: employmentType,
+          description,
+          active
+        };
+        await saveOpenings(env.CAREER_DATA, openings);
       } else {
         const newId = crypto.randomUUID().replace(/-/g, '');
-        await env.DB.prepare(
-          'INSERT INTO career_openings (id, title, location, employment_type, description, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
-        ).bind(newId, title, location, employmentType, description, active ? 1 : 0, new Date().toISOString()).run();
+        const openings = await loadOpenings(env.CAREER_DATA);
+        openings.unshift({
+          id: newId,
+          title,
+          location,
+          employment_type: employmentType,
+          description,
+          active,
+          created_at: new Date().toISOString()
+        });
+        await saveOpenings(env.CAREER_DATA, openings);
       }
       return Response.redirect(`${url.origin}/career-admin/?saved=1`, 303);
     }
@@ -429,8 +458,10 @@ async function handleCareerAdmin(request, env) {
     if (action === 'delete') {
       const id = formValues.id;
       if (!/^[a-f0-9]{32}$/.test(id)) throw new ValidationError('The opening identifier is invalid.');
-      const result = await env.DB.prepare('DELETE FROM career_openings WHERE id = ?').bind(id).run();
-      if (!result.meta || result.meta.changes === 0) throw new ValidationError('The opening could not be found.');
+      const openings = await loadOpenings(env.CAREER_DATA);
+      const remainingOpenings = openings.filter(opening => opening.id !== id);
+      if (remainingOpenings.length === openings.length) throw new ValidationError('The opening could not be found.');
+      await saveOpenings(env.CAREER_DATA, remainingOpenings);
       return Response.redirect(`${url.origin}/career-admin/?deleted=1`, 303);
     }
 
@@ -438,7 +469,7 @@ async function handleCareerAdmin(request, env) {
   } catch (error) {
     if (error instanceof ValidationError) {
       try {
-        const openings = await loadOpenings(env.DB);
+        const openings = await loadOpenings(env.CAREER_DATA);
         return htmlResponse(adminPage(openings, session.csrf, formValues, error.message), 400);
       } catch (loadError) {
         console.error('Unable to reload career openings after validation failure.', loadError);

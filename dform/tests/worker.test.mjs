@@ -2,59 +2,22 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../worker.mjs';
 
-function createDatabase() {
-  const records = new Map();
-
+function createCareerStorage() {
+  const objects = new Map();
   return {
-    prepare(query) {
-      return {
-        values: [],
-        bind(...values) {
-          this.values = values;
-          return this;
-        },
-        async all() {
-          const openings = [...records.values()].sort((left, right) => right.created_at.localeCompare(left.created_at));
-          if (query.includes('WHERE active = 1')) {
-            return { results: openings.filter(opening => opening.active === 1) };
-          }
-          return { results: openings };
-        },
-        async first() {
-          if (query.includes('SELECT id FROM career_openings')) {
-            const [id] = this.values;
-            return records.has(id) ? { id } : null;
-          }
-          return null;
-        },
-        async run() {
-          if (query.startsWith('INSERT')) {
-            const [id, title, location, employment_type, description, active, created_at] = this.values;
-            records.set(id, { id, title, location, employment_type, description, active, created_at });
-            return { meta: { changes: 1 } };
-          }
-          if (query.startsWith('UPDATE')) {
-            const [title, location, employment_type, description, active, id] = this.values;
-            const existing = records.get(id);
-            if (!existing) return { meta: { changes: 0 } };
-            records.set(id, { ...existing, title, location, employment_type, description, active });
-            return { meta: { changes: 1 } };
-          }
-          if (query.startsWith('DELETE')) {
-            const [id] = this.values;
-            const changes = records.delete(id) ? 1 : 0;
-            return { meta: { changes } };
-          }
-          throw new Error(`Unhandled test query: ${query}`);
-        }
-      };
+    async get(key) {
+      if (!objects.has(key)) return null;
+      return { json: async () => JSON.parse(objects.get(key)) };
+    },
+    async put(key, value) {
+      objects.set(key, value);
     }
   };
 }
 
 function createEnv() {
   return {
-    DB: createDatabase(),
+    CAREER_DATA: createCareerStorage(),
     CAREER_ADMIN_USERNAME: 'test-admin',
     CAREER_ADMIN_PASSWORD: 'test-password',
     SESSION_SECRET: 'test-session-signing-secret',
@@ -125,6 +88,23 @@ test('admin login saves openings and exposes only active openings through the AP
   const data = await response.json();
   assert.equal(data.openings.length, 1);
   assert.equal(data.openings[0].title, 'Test opening');
+
+  response = await worker.fetch(new Request('https://example.test/career-admin/', {
+    method: 'POST',
+    headers: {
+      Cookie: sessionCookie,
+      'Content-Type': 'application/x-www-form-urlencoded'
+    },
+    body: new URLSearchParams({
+      action: 'delete',
+      csrf_token: csrf,
+      id: data.openings[0].id
+    })
+  }), env);
+  assert.equal(response.status, 303);
+
+  response = await worker.fetch(new Request('https://example.test/api/career-openings'), env);
+  assert.deepEqual((await response.json()).openings, []);
 });
 
 test('unauthenticated changes are rejected and deferred email forms fail explicitly', async () => {
@@ -141,4 +121,17 @@ test('unauthenticated changes are rejected and deferred email forms fail explici
   }), env);
   assert.equal(response.status, 503);
   assert.match(await response.text(), /Email submissions are not configured/);
+});
+
+test('career endpoints report a missing R2 binding', async () => {
+  const env = createEnv();
+  delete env.CAREER_DATA;
+
+  let response = await worker.fetch(new Request('https://example.test/career-admin/'), env);
+  assert.equal(response.status, 503);
+  assert.match(await response.text(), /JSON storage is not configured/);
+
+  response = await worker.fetch(new Request('https://example.test/api/career-openings'), env);
+  assert.equal(response.status, 503);
+  assert.match((await response.json()).error, /storage is not configured/);
 });

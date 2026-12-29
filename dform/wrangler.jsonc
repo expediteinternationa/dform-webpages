@@ -3,6 +3,12 @@
   "name": "dform-webpages",
   "main": "worker.mjs",
   "compatibility_date": "2025-04-01",
+  "routes": [
+    {
+      "pattern": "www.dform.co.in/*",
+      "zone_name": "dform.co.in"
+    }
+  ],
   "assets": {
     "directory": "./.worker-assets",
     "binding": "ASSETS",
@@ -19,13 +25,10 @@
       "/career.php"
     ]
   },
-  "d1_databases": [
+  "r2_buckets": [
     {
-      "binding": "DB",
-      "database_name": "dform-career-openings",
-      // Replace this local-only placeholder with the ID returned by `wrangler d1 create`.
-      "database_id": "00000000-0000-0000-0000-000000000000",
-      "migrations_dir": "migrations"
+      "binding": "CAREER_DATA",
+      "bucket_name": "dform-career-openings"
     }
   ],
   "observability": {
