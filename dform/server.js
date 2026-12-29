@@ -76,24 +76,6 @@ function smtpTransport() {
   });
 }
 
-function successPage(title, message, redirectUrl) {
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="refresh" content="3;url=${escapeHtml(redirectUrl)}">
-  <title>${escapeHtml(title)}</title>
-  <style>
-    body { margin: 0; background: #f5f5f5; font-family: Arial, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
-    .box { background: #fff; padding: 40px; border-radius: 10px; box-shadow: 0 0 15px rgba(0,0,0,.15); text-align: center; max-width: 520px; }
-    h2 { color: green; }
-  </style>
-</head>
-<body><div class="box"><h2>${escapeHtml(title)}</h2><p>${escapeHtml(message)}</p><p>Redirecting in 3 seconds...</p></div></body>
-</html>`;
-}
-
 app.get('/api/career-openings', (_req, res) => {
   try {
     const openings = readOpenings()
@@ -136,7 +118,7 @@ app.post('/send-mail', async (req, res) => {
       subject: `New contact from ${name}: ${subject}`,
       text: `Name: ${name}\nEmail: ${email}\nSubject: ${subject}\n\nMessage:\n${message}`
     });
-    res.send(successPage('Thank you!', 'Your message has been sent.', '/contact.html'));
+    res.sendFile(path.join(root, 'contact-success.html'));
   } catch (error) {
     console.error(error);
     res.status(500).send('Message could not be sent.');
@@ -172,7 +154,7 @@ app.post('/appointment', async (req, res) => {
           ].map(([label, value]) => `<tr><td><strong>${escapeHtml(label)}</strong></td><td>${escapeHtml(value)}</td></tr>`).join('')}
         </table>`
     });
-    res.send(successPage('Appointment Submitted Successfully!', 'Thank you for contacting us. We will contact you shortly.', '/appointment.html'));
+    res.sendFile(path.join(root, 'appointment-success.html'));
   } catch (error) {
     console.error(error);
     res.status(500).send('Unable to submit the appointment.');
@@ -380,6 +362,7 @@ app.use('/lib', express.static(path.join(root, 'lib')));
 app.use('/scss', express.static(path.join(root, 'scss')));
 
 app.get(['/', '/index.html'], (_req, res) => res.sendFile(path.join(root, 'index.html')));
+app.get('/contact', (_req, res) => res.sendFile(path.join(root, 'contact.html')));
 app.get(/\/.+\.html$/, (req, res) => {
   const requested = path.basename(req.path);
   const pagePath = path.join(root, requested);

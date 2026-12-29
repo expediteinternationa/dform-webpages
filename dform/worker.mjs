@@ -118,31 +118,13 @@ function textResponse(body, status) {
   });
 }
 
-function formSuccessPage(title, message, redirectUrl) {
-  return htmlResponse(`<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="refresh" content="3;url=${escapeHtml(redirectUrl)}">
-  <title>${escapeHtml(title)} - DFORM</title>
-</head>
-<body>
-  <main class="container py-5">
-    <h1>${escapeHtml(title)}</h1>
-    <p>${escapeHtml(message)}</p>
-    <p><a href="${escapeHtml(redirectUrl)}">Return to the page</a></p>
-  </main>
-</body>
-</html>`);
-}
-
-function appointmentSuccessPage() {
-  return formSuccessPage(
-    'Appointment submitted successfully!',
-    'Thank you for contacting us. We will contact you shortly.',
-    '/appointment.html'
-  );
+async function successAssetPage(request, env, assetPath) {
+  const assetUrl = new URL(assetPath, request.url);
+  const response = await env.ASSETS.fetch(new Request(assetUrl));
+  if (!response.ok) {
+    throw new Error(`Success page could not be loaded (HTTP ${response.status}).`);
+  }
+  return htmlResponse(await response.text());
 }
 
 function makeCsrfValue() {
@@ -368,14 +350,23 @@ async function handleAppointment(request, env) {
       ].map(([label, value]) => `<tr><td><strong>${escapeHtml(label)}</strong></td><td>${escapeHtml(value)}</td></tr>`).join('')}
     </table>`;
 
+  let successPage;
+  try {
+    successPage = await successAssetPage(request, env, '/appointment-success.html');
+  } catch (error) {
+    console.error('Unable to load appointment confirmation page.', error);
+    return textResponse('Unable to load the appointment confirmation page. Please try again later.', 500);
+  }
+
   try {
     const { sendSmtpEmail } = await import('./smtp-worker.mjs');
     await sendSmtpEmail(env, {
+      to: env.APPOINTMENT_RECEIVER || env.SMTP_USERNAME,
       replyTo: fields.email,
       subject: 'New Appointment Request',
       html
     });
-    return appointmentSuccessPage();
+    return successPage;
   } catch (error) {
     console.error('Unable to send appointment request.', error);
     return textResponse('Unable to submit the appointment. Please try again later.', 502);
@@ -416,6 +407,14 @@ async function handleContact(request, env) {
       ].map(([label, value]) => `<tr><td><strong>${escapeHtml(label)}</strong></td><td>${escapeHtml(value)}</td></tr>`).join('')}
     </table>`;
 
+  let successPage;
+  try {
+    successPage = await successAssetPage(request, env, '/contact-success.html');
+  } catch (error) {
+    console.error('Unable to load contact confirmation page.', error);
+    return textResponse('Unable to load the contact confirmation page. Please try again later.', 500);
+  }
+
   try {
     const { sendSmtpEmail } = await import('./smtp-worker.mjs');
     await sendSmtpEmail(env, {
@@ -424,11 +423,7 @@ async function handleContact(request, env) {
       subject: 'New DFORM contact form submission',
       html
     });
-    return formSuccessPage(
-      'Thank you!',
-      'Your message has been sent.',
-      '/contact.html'
-    );
+    return successPage;
   } catch (error) {
     console.error('Unable to send contact request.', error);
     return textResponse('Message could not be sent. Please try again later.', 502);
