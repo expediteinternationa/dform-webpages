@@ -153,13 +153,19 @@ test('appointment requests validate form fields and require SMTP credentials', a
 
 test('contact requests validate form fields and require SMTP credentials', async () => {
   const env = createEnv();
+  let response = await worker.fetch(new Request('https://example.test/send-mail', {
+    method: 'GET'
+  }), env);
+  assert.equal(response.status, 302);
+  assert.equal(response.headers.get('Location'), 'https://example.test/contact');
+
   const body = new URLSearchParams({
     name: 'Test',
     email: 'not-an-email',
     subject: 'Question',
     message: 'Contact request'
   });
-  let response = await worker.fetch(new Request('https://example.test/send-mail', {
+  response = await worker.fetch(new Request('https://example.test/send-mail', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body

@@ -629,6 +629,9 @@ export default {
     if (request.method === 'POST' && ['/appointment', '/appointment.php'].includes(pathname)) {
       return handleAppointment(request, env);
     }
+    if (request.method === 'GET' && ['/send-mail', '/send_mail.php'].includes(pathname)) {
+      return Response.redirect(new URL('/contact', request.url), 302);
+    }
     if (request.method === 'POST' && ['/send-mail', '/send_mail.php'].includes(pathname)) {
       return handleContact(request, env);
     }
